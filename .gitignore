@@ -11,8 +11,11 @@ node_modules
 dist
 dist-ssr
 dist-electron
+release
 .papago-cache
 *.local
+.env
+.env.*
 
 # Editor directories and files
 .vscode/*
