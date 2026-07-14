@@ -15,8 +15,8 @@ export class PapagoClient {
     const context = await this.browser.newContext({ viewport: { width: 1440, height: 1000 } });
     this.page = await context.newPage();
     await this.page.goto(buildPapagoUrl(this.sourceLanguage, this.targetLanguage), { waitUntil: 'domcontentloaded' });
-    await this.page.waitForSelector('#txtSource', { timeout: 15000 });
-    await this.page.waitForSelector('#txtTarget', { timeout: 15000 });
+    await this.page.waitForSelector('[data-testid="source-editor"]', { timeout: 15000 });
+    await this.page.waitForSelector('[data-testid="target-editor"]', { timeout: 15000 });
   }
 
   async translate(content: string) {
@@ -24,10 +24,19 @@ export class PapagoClient {
       throw new Error('Papago client is not initialized.');
     }
 
-    await this.page.locator('#txtSource').fill(content);
-    await this.page.locator('#btnTranslate').click();
+    await this.page.locator('[data-testid="source-editor"]').fill(content);
 
     return this.waitForStableTranslation();
+  }
+
+  private async getTargetText() {
+    if (!this.page) {
+      throw new Error('Papago client is not initialized.');
+    }
+
+    return this.page.locator('[data-testid="target-editor"]').evaluate((el) =>
+      Array.from(el.querySelectorAll('p')).map((p) => p.textContent ?? '').join('\n'),
+    );
   }
 
   private async waitForStableTranslation() {
@@ -43,7 +52,7 @@ export class PapagoClient {
     let lastChangedAt = Date.now();
 
     while (Date.now() - startTime < maxWaitMs) {
-      const currentText = (await this.page.locator('#txtTarget').textContent())?.trim() ?? '';
+      const currentText = (await this.getTargetText()).trim();
 
       if (currentText !== lastText) {
         lastText = currentText;
