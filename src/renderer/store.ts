@@ -19,6 +19,7 @@ interface AppStore {
   appendLog: (message: string) => void;
   applyProgress: (event: TranslationProgressEvent) => void;
   resetCounts: () => void;
+  failRunningJobs: (message: string) => void;
 }
 
 function toOutputPath(sourcePath: string, outputFolder: string, saveToSourceFolder: boolean) {
@@ -100,4 +101,16 @@ export const useAppStore = create<AppStore>((set) => ({
       failedCount: event.type === 'job-failed' ? state.failedCount + 1 : state.failedCount,
     })),
   resetCounts: () => set({ completedCount: 0, failedCount: 0, logs: [] }),
+  failRunningJobs: (message) =>
+    set((state) => {
+      const affected = state.jobs.filter((job) => job.status === 'pending' || job.status === 'running');
+
+      return {
+        jobs: state.jobs.map((job) =>
+          job.status === 'pending' || job.status === 'running' ? { ...job, status: 'failure', error: message } : job,
+        ),
+        logs: [...state.logs, `${new Date().toLocaleTimeString()}  ${message}`].slice(-200),
+        failedCount: state.failedCount + affected.length,
+      };
+    }),
 }));

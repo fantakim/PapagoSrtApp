@@ -1,7 +1,7 @@
 {
   "name": "papago-srt",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.2",
   "description": "Desktop app for batch-translating SRT files with Papago without requiring a Papago API key.",
   "author": "fantakim",
   "productName": "PapagoSrt",

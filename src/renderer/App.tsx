@@ -30,6 +30,7 @@ export function App() {
     setRunning,
     applyProgress,
     resetCounts,
+    failRunningJobs,
   } = useAppStore();
 
   useEffect(() => {
@@ -86,14 +87,20 @@ export function App() {
       return;
     }
 
-    await desktopApi.startTranslation({
-      sourcePaths: jobs.map((job) => job.sourcePath),
-      outputFolder: '',
-      saveToSourceFolder: true,
-      sourceLanguage,
-      targetLanguage,
-    });
-    setRunning(false);
+    try {
+      await desktopApi.startTranslation({
+        sourcePaths: jobs.map((job) => job.sourcePath),
+        outputFolder: '',
+        saveToSourceFolder: true,
+        sourceLanguage,
+        targetLanguage,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '알 수 없는 오류로 번역이 중단되었습니다.';
+      failRunningJobs(message);
+    } finally {
+      setRunning(false);
+    }
   };
 
   return (

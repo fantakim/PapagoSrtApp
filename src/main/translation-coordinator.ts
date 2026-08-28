@@ -4,6 +4,7 @@ import type { IndexedSubtitleItem } from '../core/grouping.js';
 import { groupSubtitleItemsByByteLimit, indexSubtitleItems } from '../core/grouping.js';
 import { PapagoClient } from '../core/papago-client.js';
 import { parseSrt, serializeSrt } from '../core/srt.js';
+import { ensureBrowserInstalled } from './ensure-browser.js';
 import { getTargetLanguageFileSuffix } from '../shared/languages.js';
 import type { FileJob, StartTranslationPayload, TranslationProgressEvent, TranslationResult } from '../shared/types.js';
 
@@ -70,6 +71,9 @@ export class TranslationCoordinator {
 
   async run(payload: StartTranslationPayload): Promise<TranslationResult> {
     const jobs: FileJob[] = [];
+
+    await ensureBrowserInstalled((line) => this.onProgress({ type: 'log', message: line }));
+
     const client = new PapagoClient(payload.sourceLanguage, payload.targetLanguage);
     await client.initialize();
 

@@ -64,7 +64,7 @@ export function JobsTable({ jobs, isRunning, canInteract, onRemoveJob }: JobsTab
         <tbody>
           {jobs.map((job) => (
             <tr key={job.id} className={`border-b border-slate-200 align-middle ${getRowClass(job.status)}`}>
-              <td className="px-4 py-4 font-medium text-slate-800 truncate">{job.sourcePath.split('\\').pop()}</td>
+              <td className="px-4 py-4 font-medium text-slate-800 truncate">{job.sourcePath.split(/[\\/]/).pop()}</td>
               <td className="px-4 py-4">
                 <div className="flex items-center gap-4">
                   <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
